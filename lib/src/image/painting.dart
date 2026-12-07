@@ -4,7 +4,7 @@ import 'dart:ui' as ui show FlutterView, Image;
 
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 /// Used by [paintExtendedImage] to report image sizes drawn at the end of the frame.

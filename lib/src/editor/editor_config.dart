@@ -1,6 +1,6 @@
 import 'package:extended_image/src/editor/editor.dart';
 import 'package:extended_image/src/typedef.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'editor_crop_layer_painter.dart';
 import 'editor_utils.dart';

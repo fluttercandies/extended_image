@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// [CropAspectRatios] defines a set of commonly used aspect ratios
 /// for cropping an image. These static constants represent different

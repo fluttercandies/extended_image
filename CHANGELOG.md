@@ -1,3 +1,7 @@
+## Unreleased
+
+* **BREAKING** Migrate from `package:flutter/material.dart` to `package:material_ui`. Requires Flutter 3.47+ / Dart 3.13+, so this should ship in the next major release.
+
 <!-- Copyright 2018 The FlutterCandies author. All rights reserved.
 Use of this source code is governed by an Apache license
 that can be found in the LICENSE file. -->
