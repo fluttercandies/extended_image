@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// This class is responsible for painting the crop layer in the editor.
 /// It includes methods to paint the mask, grid lines, and corner markers

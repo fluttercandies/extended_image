@@ -4,7 +4,7 @@ import 'package:extended_image/src/gesture/utils.dart';
 import 'package:extended_image/src/image/raw_image.dart';
 import 'package:extended_image/src/utils.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../typedef.dart';
 import 'page_view/gesture_page_view.dart';
