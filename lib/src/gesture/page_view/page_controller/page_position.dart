@@ -22,6 +22,16 @@ class _ExtendedPagePosition extends _PagePosition {
     }
   }
 
+  // The sliver reports whole page strides, including the final gap.
+  // Stop scrolling at the end of the last page.
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    return super.applyContentDimensions(
+      minScrollExtent,
+      math.max(minScrollExtent, maxScrollExtent - pageSpacing),
+    );
+  }
+
   // fix viewportDimension
   @override
   double get viewportDimension => super.viewportDimension + pageSpacing;
