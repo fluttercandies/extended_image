@@ -32,31 +32,25 @@ class _ExtendedPagePosition extends _PagePosition {
     );
   }
 
-  // fix viewportDimension
+  // PageMetrics multiplies this dimension by viewportFraction. Only the
+  // child should be scaled, so keep the full gap between adjacent pages.
   @override
-  double get viewportDimension => super.viewportDimension + pageSpacing;
+  double get viewportDimension =>
+      super.viewportDimension + pageSpacing / viewportFraction;
 
   @override
   bool applyViewportDimension(double viewportDimension) {
-    final double? oldViewportDimensions =
-        // fix viewportDimension
-        hasViewportDimension ? this.viewportDimension - pageSpacing : null;
-
-    if (viewportDimension == oldViewportDimensions) {
+    if (hasViewportDimension && viewportDimension == super.viewportDimension) {
       return true;
     }
 
-    final bool result = super.applyViewportDimension(viewportDimension);
     final double? oldPixels = hasPixels ? pixels : null;
-    double page;
-    if (oldPixels == null) {
-      page = _pageToUseOnStartup;
-    } else if (oldViewportDimensions == 0.0) {
-      // If resize from zero, we should use the _cachedPage to recover the state.
-      page = _cachedPage!;
-    } else {
-      page = getPageFromPixels(oldPixels, oldViewportDimensions!);
-    }
+    final double page =
+        oldPixels == null
+            ? _pageToUseOnStartup
+            : _cachedPage ??
+                getPageFromPixels(oldPixels, this.viewportDimension);
+    final bool result = super.applyViewportDimension(viewportDimension);
     final double newPixels = getPixelsFromPage(page);
 
     // If the viewportDimension is zero, cache the page

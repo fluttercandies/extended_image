@@ -434,6 +434,32 @@ class _GesturePageViewState extends State<GesturePageView> {
   }
 }
 
+class _ExtendedPageScrollPhysics extends PageScrollPhysics {
+  const _ExtendedPageScrollPhysics({super.parent});
+
+  @override
+  _ExtendedPageScrollPhysics applyTo(ScrollPhysics? ancestor) {
+    return _ExtendedPageScrollPhysics(parent: buildParent(ancestor));
+  }
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    // Flutter's PageScrollPhysics snaps custom positions by viewportDimension.
+    // Give it the distance between page starts instead of the full viewport.
+    if (position is PageMetrics && position.viewportFraction < 1) {
+      position = position.copyWith(
+        viewportDimension:
+            position.viewportDimension * position.viewportFraction,
+        viewportFraction: 1,
+      );
+    }
+    return super.createBallisticSimulation(position, velocity);
+  }
+}
+
 class _ForceImplicitScrollPhysics extends ScrollPhysics {
   const _ForceImplicitScrollPhysics({
     required this.allowImplicitScrolling,
