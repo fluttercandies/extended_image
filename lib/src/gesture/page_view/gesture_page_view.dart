@@ -15,7 +15,7 @@ part 'widgets/page_view.dart';
 ///  create by zmtzawqlp on 2019/4/3
 ///
 final ExtendedPageController _defaultPageController = ExtendedPageController();
-const PageScrollPhysics _kPagePhysics = PageScrollPhysics();
+const PageScrollPhysics _kPagePhysics = _ExtendedPageScrollPhysics();
 const ScrollPhysics _defaultScrollPhysics = NeverScrollableScrollPhysics();
 
 PageMetrics _getTestPageMetrics(BuildContext context) {

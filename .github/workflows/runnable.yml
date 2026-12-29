@@ -36,6 +36,8 @@ jobs:
         run: flutter pub get
       - name: Analyse the repo
         run: flutter analyze lib example/lib
+      - name: Run tests
+        run: flutter test
       - name: Generate docs
         run: |
           dart pub global activate dartdoc

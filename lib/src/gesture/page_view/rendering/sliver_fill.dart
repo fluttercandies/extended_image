@@ -36,9 +36,11 @@ class ExtendedRenderSliverFillViewport
        _viewportFraction = viewportFraction,
        _pageSpacing = pageSpacing;
 
-  @override
-  double get itemExtent =>
+  double get _pageExtent =>
       constraints.viewportMainAxisExtent * viewportFraction;
+
+  @override
+  double get itemExtent => _pageExtent + pageSpacing;
 
   /// The fraction of the viewport that each child should fill in the main axis.
   ///
@@ -110,7 +112,6 @@ class ExtendedRenderSliverFillViewport
     childManager.didStartLayout();
     childManager.setDidUnderflow(false);
 
-    final double itemExtent = this.itemExtent + pageSpacing;
     final double scrollOffset =
         constraints.scrollOffset + constraints.cacheOrigin;
     assert(scrollOffset >= 0.0);
@@ -119,17 +120,25 @@ class ExtendedRenderSliverFillViewport
     final double targetEndScrollOffset = scrollOffset + remainingExtent;
 
     final BoxConstraints childConstraints = constraints.asBoxConstraints(
-      minExtent: this.itemExtent,
-      maxExtent: this.itemExtent,
+      minExtent: _pageExtent,
+      maxExtent: _pageExtent,
     );
 
     final int firstIndex = getMinChildIndexForScrollOffset(
       scrollOffset,
       itemExtent,
     );
+    // At zero width or height, spacing can keep the offset at a page boundary.
+    // The exclusive end then points to the previous page. Keep the first child.
     final int? targetLastIndex =
         targetEndScrollOffset.isFinite
-            ? getMaxChildIndexForScrollOffset(targetEndScrollOffset, itemExtent)
+            ? math.max(
+              firstIndex,
+              getMaxChildIndexForScrollOffset(
+                targetEndScrollOffset,
+                itemExtent,
+              ),
+            )
             : null;
 
     if (firstChild != null) {
@@ -226,7 +235,7 @@ class ExtendedRenderSliverFillViewport
       itemExtent,
       firstIndex,
     );
-    double trailingScrollOffset = indexToLayoutOffset(
+    final double trailingScrollOffset = indexToLayoutOffset(
       itemExtent,
       lastIndex + 1,
     );
@@ -239,11 +248,6 @@ class ExtendedRenderSliverFillViewport
     assert(debugAssertChildListIsNonEmptyAndContiguous());
     assert(indexOf(firstChild!) == firstIndex);
     assert(targetLastIndex == null || lastIndex <= targetLastIndex);
-
-    if (lastIndex > 0) {
-      // lastChild don't need pageSpacing
-      trailingScrollOffset -= pageSpacing;
-    }
 
     estimatedMaxScrollOffset = math.min(
       estimatedMaxScrollOffset,
