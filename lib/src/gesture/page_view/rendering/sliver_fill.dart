@@ -128,9 +128,17 @@ class ExtendedRenderSliverFillViewport
       scrollOffset,
       itemExtent,
     );
+    // At zero width or height, spacing can keep the offset at a page boundary.
+    // The exclusive end then points to the previous page. Keep the first child.
     final int? targetLastIndex =
         targetEndScrollOffset.isFinite
-            ? getMaxChildIndexForScrollOffset(targetEndScrollOffset, itemExtent)
+            ? math.max(
+              firstIndex,
+              getMaxChildIndexForScrollOffset(
+                targetEndScrollOffset,
+                itemExtent,
+              ),
+            )
             : null;
 
     if (firstChild != null) {

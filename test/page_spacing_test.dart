@@ -36,6 +36,54 @@ void main() {
       expect(controller.position.maxScrollExtent, 2 * (width + spacing));
       expect(tester.getTopLeft(find.byKey(const ValueKey<int>(2))).dx, 0);
     });
+
+    for (final double fraction in <double>[0.75, 1]) {
+      testWidgets(
+        'preserves page 1 across a zero-width resize '
+        '(fraction: $fraction, spacing: $spacing)',
+        (WidgetTester tester) async {
+          final ExtendedPageController controller = ExtendedPageController(
+            viewportFraction: fraction,
+            pageSpacing: spacing,
+          );
+          addTearDown(controller.dispose);
+          final Widget gallery = GesturePageView.builder(
+            controller: controller,
+            itemCount: 3,
+            itemBuilder:
+                (BuildContext context, int index) =>
+                    SizedBox.expand(key: ValueKey<int>(index)),
+          );
+
+          Future<void> resize(double width) async {
+            await tester.pumpWidget(
+              MaterialApp(
+                home: Center(child: SizedBox(width: width, child: gallery)),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            expect(tester.getSize(find.byWidget(gallery)).width, width);
+          }
+
+          await resize(800);
+          controller.jumpToPage(1);
+          await tester.pumpAndSettle();
+          expect(controller.offset, 800 * fraction + spacing);
+          await resize(600);
+          expect(controller.offset, 600 * fraction + spacing);
+          await resize(0);
+          expect(controller.page, 1);
+          await resize(800);
+          expect(controller.page, 1);
+          expect(controller.offset, 800 * fraction + spacing);
+          expect(
+            tester.getCenter(find.byKey(const ValueKey<int>(1))),
+            tester.getCenter(find.byWidget(gallery)),
+          );
+        },
+      );
+    }
   }
 
   for (final Axis axis in Axis.values) {
