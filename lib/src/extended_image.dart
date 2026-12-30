@@ -826,11 +826,12 @@ class ExtendedImage extends StatefulWidget {
   /// stream in the [ImageCache]), it is the frame being shown at that moment.
   ///
   /// Changing this for the same [image] does not reload it: true to false
-  /// freezes the current frame, false to true resumes with the next frame the
-  /// stream delivers. A new [image] always shows its own first received frame.
+  /// freezes the current frame, false to true resumes from the stream's current
+  /// frame. A new [image] always shows its own first received frame.
   ///
-  /// This only freezes what is displayed. The widget keeps listening to the
-  /// stream, so frames are still decoded in the background.
+  /// Once it has a frame to show, a frozen widget stops listening to the image
+  /// stream, so decoding stops too unless something else is still playing the
+  /// same image.
   ///
   /// Defaults to true.
   final bool animate;
@@ -947,6 +948,8 @@ class _ExtendedImageState extends State<ExtendedImage>
   ImageStream? _imageStream;
   ImageInfo? _imageInfo;
   bool _isListeningToStream = false;
+  bool _tickerEnabled = false;
+  ImageConfiguration? _imageConfiguration;
   late bool _invertColors;
   ExtendedImageSlidePageState? _slidePageState;
   ImageChunkEvent? _loadingProgress;
@@ -1114,7 +1117,12 @@ class _ExtendedImageState extends State<ExtendedImage>
   @override
   void didChangeDependencies() {
     _updateInvertColors();
-    _resolveImage();
+    // A frozen image has no listener keeping it in the image cache. Resolving
+    // it again could reload an image that is already on screen, so only do it
+    // when the configuration it was resolved with has changed.
+    if (!_isFrozen || _imageConfiguration != _createImageConfiguration()) {
+      _resolveImage();
+    }
 
     _slidePageState = null;
     if (widget.enableSlideOutPage) {
@@ -1122,11 +1130,8 @@ class _ExtendedImageState extends State<ExtendedImage>
           context.findAncestorStateOfType<ExtendedImageSlidePageState>();
     }
 
-    if (TickerMode.of(context)) {
-      _listenToStream();
-    } else {
-      _stopListeningToStream(keepStreamAlive: true);
-    }
+    _tickerEnabled = TickerMode.of(context);
+    _updateListening();
 
     super.didChangeDependencies();
   }
@@ -1134,14 +1139,21 @@ class _ExtendedImageState extends State<ExtendedImage>
   @override
   void didUpdateWidget(ExtendedImage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_isListeningToStream &&
-        widget.handleLoadingProgress != oldWidget.handleLoadingProgress) {
-      final ImageStreamListener oldListener = _getListener();
-      _imageStream!.addListener(_getListener(recreateListener: true));
-      _imageStream!.removeListener(oldListener);
+    if (widget.handleLoadingProgress != oldWidget.handleLoadingProgress) {
+      if (_isListeningToStream) {
+        final ImageStreamListener oldListener = _getListener();
+        _imageStream!.addListener(_getListener(recreateListener: true));
+        _imageStream!.removeListener(oldListener);
+      } else {
+        // Recreated the next time this starts listening.
+        _imageStreamListener = null;
+      }
     }
     if (widget.image != oldWidget.image) {
       _resolveImage();
+    }
+    if (widget.animate != oldWidget.animate) {
+      _updateListening();
     }
     if (widget.enableSlideOutPage != oldWidget.enableSlideOutPage) {
       _slidePageState = null;
@@ -1268,10 +1280,9 @@ class _ExtendedImageState extends State<ExtendedImage>
   }
 
   void _handleImageFrame(ImageInfo imageInfo, bool synchronousCall) {
-    // When [ExtendedImage.animate] is false, keep the frame already on screen
-    // and drop the new one. The listener owns every [ImageInfo] it receives,
-    // so the dropped frame has to be disposed here.
-    if (!widget.animate && _frameNumber != null) {
+    // Keep the frame already on screen. The listener owns every [ImageInfo] it
+    // receives, so the dropped frame has to be disposed here.
+    if (_isFrozen) {
       imageInfo.dispose();
       return;
     }
@@ -1285,16 +1296,35 @@ class _ExtendedImageState extends State<ExtendedImage>
       _frameNumber = _frameNumber == null ? 0 : _frameNumber! + 1;
       _wasSynchronouslyLoaded = _wasSynchronouslyLoaded | synchronousCall;
     });
+    if (_isFrozen) {
+      _updateListening();
+    }
+  }
+
+  /// Whether the frame on screen stays there because [ExtendedImage.animate]
+  /// is false.
+  bool get _isFrozen => !widget.animate && _frameNumber != null;
+
+  /// Listens to the image stream only while its frames are needed.
+  void _updateListening() {
+    if (_tickerEnabled && !_isFrozen) {
+      _listenToStream();
+    } else {
+      _stopListeningToStream(keepStreamAlive: true);
+    }
   }
 
   void _listenToStream() {
     if (_isListeningToStream) {
       return;
     }
-    _imageStream!.addListener(_getListener());
-    _completerHandle?.dispose();
-    _completerHandle = null;
+    // Adding the listener can synchronously deliver a frame, which stops the
+    // listening again when frozen, so the state has to be updated before it.
     _isListeningToStream = true;
+    final ImageStreamCompleterHandle? oldHandle = _completerHandle;
+    _completerHandle = null;
+    _imageStream!.addListener(_getListener());
+    oldHandle?.dispose();
   }
 
   void _loadFailed(dynamic exception, StackTrace? stackTrace) {
@@ -1320,6 +1350,16 @@ class _ExtendedImageState extends State<ExtendedImage>
     _imageInfo = info;
   }
 
+  ImageConfiguration _createImageConfiguration() {
+    return createLocalImageConfiguration(
+      context,
+      size:
+          widget.width != null && widget.height != null
+              ? Size(widget.width!, widget.height!)
+              : null,
+    );
+  }
+
   void _resolveImage([bool rebuild = false]) {
     if (rebuild) {
       widget.image.evict();
@@ -1330,15 +1370,9 @@ class _ExtendedImageState extends State<ExtendedImage>
       imageProvider: widget.image,
     );
 
-    final ImageStream newStream = provider.resolve(
-      createLocalImageConfiguration(
-        context,
-        size:
-            widget.width != null && widget.height != null
-                ? Size(widget.width!, widget.height!)
-                : null,
-      ),
-    );
+    final ImageConfiguration configuration = _createImageConfiguration();
+    _imageConfiguration = configuration;
+    final ImageStream newStream = provider.resolve(configuration);
 
     if (_imageInfo != null && !rebuild && _imageStream?.key == newStream.key) {
       setState(() {
@@ -1400,6 +1434,9 @@ class _ExtendedImageState extends State<ExtendedImage>
     _imageStream = newStream;
     if (_isListeningToStream) {
       _imageStream!.addListener(_getListener());
+    } else {
+      // The previous image may have been frozen.
+      _updateListening();
     }
   }
 }
