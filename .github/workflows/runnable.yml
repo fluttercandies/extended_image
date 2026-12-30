@@ -57,7 +57,7 @@ jobs:
       - run: dart --version
       - run: flutter --version
       - run: flutter pub get
-      - run: cd example; flutter build ios --no-codesign
+      - run: cd example; flutter build ios --simulator --debug
 
   test_android:
     needs: analyze

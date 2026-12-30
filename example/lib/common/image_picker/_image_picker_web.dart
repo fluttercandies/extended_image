@@ -1,5 +1,5 @@
 @JS()
-library image_saver;
+library;
 
 import 'dart:async';
 import 'dart:js_interop';
