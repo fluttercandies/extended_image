@@ -36,12 +36,13 @@ bool _defaultCanScrollPage(GestureDetails? gestureDetails) => true;
 ///page view to support gesture for image
 class ExtendedImageGesturePageView extends StatefulWidget {
   ExtendedImageGesturePageView({
-    Key? key,
+    super.key,
     this.scrollDirection = Axis.horizontal,
     this.reverse = false,
     ExtendedPageController? controller,
     ScrollPhysics? physics,
     this.pageSnapping = true,
+    this.allowImplicitScrolling = false,
     this.onPageChanged,
     List<Widget> children = const <Widget>[],
     CanScrollPage? canScrollPage,
@@ -52,8 +53,7 @@ class ExtendedImageGesturePageView extends StatefulWidget {
            physics != null
                ? _defaultScrollPhysics.applyTo(physics)
                : _defaultScrollPhysics,
-       canScrollPage = canScrollPage ?? _defaultCanScrollPage,
-       super(key: key);
+       canScrollPage = canScrollPage ?? _defaultCanScrollPage;
 
   /// Creates a scrollable list that works page by page using widgets that are
   /// created on demand.
@@ -68,12 +68,13 @@ class ExtendedImageGesturePageView extends StatefulWidget {
   /// [itemBuilder] will be called only with indices greater than or equal to
   /// zero and less than [itemCount].
   ExtendedImageGesturePageView.builder({
-    Key? key,
+    super.key,
     this.scrollDirection = Axis.horizontal,
     this.reverse = false,
     ExtendedPageController? controller,
     ScrollPhysics? physics,
     this.pageSnapping = true,
+    this.allowImplicitScrolling = false,
     this.onPageChanged,
     required IndexedWidgetBuilder itemBuilder,
     int? itemCount,
@@ -88,26 +89,25 @@ class ExtendedImageGesturePageView extends StatefulWidget {
            physics != null
                ? _defaultScrollPhysics.applyTo(physics)
                : _defaultScrollPhysics,
-       canScrollPage = canScrollPage ?? _defaultCanScrollPage,
-       super(key: key);
+       canScrollPage = canScrollPage ?? _defaultCanScrollPage;
 
   /// Creates a scrollable list that works page by page with a custom child
   /// model.
   ExtendedImageGesturePageView.custom({
-    Key? key,
+    super.key,
     this.scrollDirection = Axis.horizontal,
     this.reverse = false,
     ExtendedPageController? controller,
     //this.physics,
     this.pageSnapping = true,
+    this.allowImplicitScrolling = false,
     this.onPageChanged,
     CanScrollPage? canScrollPage,
     required this.childrenDelegate,
     this.shouldAccpetHorizontalOrVerticalDrag,
   }) : controller = controller ?? _defaultPageController,
        physics = _defaultScrollPhysics,
-       canScrollPage = canScrollPage ?? _defaultCanScrollPage,
-       super(key: key);
+       canScrollPage = canScrollPage ?? _defaultCanScrollPage;
 
   ///Whether we can scroll page
   final CanScrollPage canScrollPage;
@@ -151,6 +151,11 @@ class ExtendedImageGesturePageView extends StatefulWidget {
 
   /// Called whenever the page in the center of the viewport changes.
   final ValueChanged<int>? onPageChanged;
+
+  /// Controls whether the widget's pages will respond to
+  /// [RenderObject.showOnScreen], which will allow for implicit accessibility
+  /// scrolling.
+  final bool allowImplicitScrolling;
 
   /// A delegate that provides the children for the [PageView].
   ///
@@ -341,6 +346,7 @@ class ExtendedImageGesturePageViewState
       controller: widget.controller,
       childrenDelegate: widget.childrenDelegate,
       pageSnapping: widget.pageSnapping,
+      allowImplicitScrolling: widget.allowImplicitScrolling,
       physics: widget.physics,
       onPageChanged: widget.onPageChanged,
     );
