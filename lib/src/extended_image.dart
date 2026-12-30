@@ -823,9 +823,21 @@ class ExtendedImage extends StatefulWidget {
   /// Anti-aliasing alleviates the sawtooth artifact when the image is rotated.
   final bool isAntiAlias;
 
-  /// Whether to enable animation for animated images (like GIFs).
-  /// When set to false, only the first frame will be displayed.
-  /// Default is true.
+  /// Whether to play animated images (like GIFs).
+  ///
+  /// When false, the first frame this widget receives from [image] stays on
+  /// screen and later frames are ignored. This is normally the first frame of
+  /// the file, but if the same image is already playing elsewhere (a shared
+  /// stream in the [ImageCache]), it is the frame being shown at that moment.
+  ///
+  /// Changing this for the same [image] does not reload it: true to false
+  /// freezes the current frame, false to true resumes with the next frame the
+  /// stream delivers. A new [image] always shows its own first received frame.
+  ///
+  /// This only freezes what is displayed. The widget keeps listening to the
+  /// stream, so frames are still decoded in the background.
+  ///
+  /// Defaults to true.
   final bool animate;
 
   /// Insets to apply before laying out the image.
@@ -1260,8 +1272,11 @@ class _ExtendedImageState extends State<ExtendedImage>
   }
 
   void _handleImageFrame(ImageInfo imageInfo, bool synchronousCall) {
-    // If animation is disabled and we already have the first frame, ignore subsequent frames
-    if (!widget.animate && _frameNumber != null && _frameNumber! >= 0) {
+    // When [ExtendedImage.animate] is false, keep the frame already on screen
+    // and drop the new one. The listener owns every [ImageInfo] it receives,
+    // so the dropped frame has to be disposed here.
+    if (!widget.animate && _frameNumber != null) {
+      imageInfo.dispose();
       return;
     }
 
