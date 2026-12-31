@@ -1,5 +1,5 @@
 import 'package:extended_image/src/typedef.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../utils.dart';
 import 'slide_page.dart';
 import 'utils.dart';

@@ -5,7 +5,7 @@ import 'package:extended_image/src/gesture/utils.dart';
 import 'package:extended_image/src/image/render_image.dart';
 import 'package:extended_image/src/typedef.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that displays a [dart:ui.Image] directly.
 ///

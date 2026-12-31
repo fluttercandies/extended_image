@@ -3,8 +3,8 @@ import 'dart:ui' as ui show Image;
 import 'package:extended_image/src/editor/edit_action_details.dart';
 import 'package:extended_image/src/gesture/utils.dart';
 import 'package:extended_image/src/typedef.dart';
-import 'package:flutter/material.dart' hide Image;
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart' hide Image;
 
 import 'painting.dart';
 
@@ -15,51 +15,30 @@ class ExtendedRenderImage extends RenderBox {
   /// must not be null. The [textDirection] argument must not be null if
   /// [alignment] will need resolving or if [matchTextDirection] is true.
   ExtendedRenderImage({
-    ui.Image? image,
+    this._image,
     this.debugImageLabel,
-    double? width,
-    double? height,
-    double scale = 1.0,
-    Color? color,
-    Animation<double>? opacity,
-    BlendMode? colorBlendMode,
-    BoxFit? fit,
-    AlignmentGeometry alignment = Alignment.center,
-    ImageRepeat repeat = ImageRepeat.noRepeat,
-    Rect? centerSlice,
-    bool matchTextDirection = false,
-    TextDirection? textDirection,
-    bool invertColors = false,
-    bool isAntiAlias = false,
-    FilterQuality filterQuality = FilterQuality.low,
-    Rect? sourceRect,
-    AfterPaintImage? afterPaintImage,
-    BeforePaintImage? beforePaintImage,
-    GestureDetails? gestureDetails,
-    EditActionDetails? editActionDetails,
-    EdgeInsets layoutInsets = EdgeInsets.zero,
-  }) : _image = image,
-       _width = width,
-       _height = height,
-       _scale = scale,
-       _color = color,
-       _opacity = opacity,
-       _colorBlendMode = colorBlendMode,
-       _fit = fit,
-       _alignment = alignment,
-       _repeat = repeat,
-       _centerSlice = centerSlice,
-       _matchTextDirection = matchTextDirection,
-       _invertColors = invertColors,
-       _textDirection = textDirection,
-       _isAntiAlias = isAntiAlias,
-       _filterQuality = filterQuality,
-       _sourceRect = sourceRect,
-       _beforePaintImage = beforePaintImage,
-       _afterPaintImage = afterPaintImage,
-       _gestureDetails = gestureDetails,
-       _editActionDetails = editActionDetails,
-       _layoutInsets = layoutInsets {
+    this._width,
+    this._height,
+    this._scale = 1.0,
+    this._color,
+    this._opacity,
+    this._colorBlendMode,
+    this._fit,
+    this._alignment = Alignment.center,
+    this._repeat = ImageRepeat.noRepeat,
+    this._centerSlice,
+    this._matchTextDirection = false,
+    this._textDirection,
+    this._invertColors = false,
+    this._isAntiAlias = false,
+    this._filterQuality = FilterQuality.low,
+    this._sourceRect,
+    this._afterPaintImage,
+    this._beforePaintImage,
+    this._gestureDetails,
+    this._editActionDetails,
+    this._layoutInsets = EdgeInsets.zero,
+  }) {
     _updateColorFilter();
   }
 

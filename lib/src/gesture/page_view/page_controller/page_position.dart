@@ -10,8 +10,8 @@ class _ExtendedPagePosition extends _PagePosition {
     super.keepPage = true,
     super.viewportFraction = 1.0,
     super.oldPosition,
-    double pageSpacing = 0.0,
-  }) : _pageSpacing = pageSpacing;
+    this._pageSpacing = 0.0,
+  });
   double _pageSpacing;
   double get pageSpacing => _pageSpacing;
   set pageSpacing(double value) {

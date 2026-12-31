@@ -24,9 +24,25 @@ ExtendedImage is an third-party library that extends the functionality of Flutte
 | Editing mode                                           | Supported                                                          | Not supported                           |
 | Drag-to-dismiss effect for images in a page transition | Supported                                                          | Not supported                           |
 
+## Material migration (next major release)
+
+This release requires Flutter 3.47 / Dart 3.13 or later and uses the Theme
+from `package:material_ui/material_ui.dart`. The two Material Theme types are
+not interchangeable: a legacy `package:flutter/material.dart` MaterialApp does
+not supply the new Theme. Default editor corner, line and mask colors, slide
+backgrounds and loading indicators may therefore use fallback colors in a
+legacy host.
+
+For supported theme behavior, migrate your app to `material_ui.MaterialApp`
+and `material_ui.ThemeData` (including any local themes). Continue using the
+previous major version if you need legacy Material theme inheritance. Explicit
+`EditorConfig` colors and `editorMaskColorHandler` can still be set by callers.
+This migration does not claim full legacy MaterialApp compatibility.
+
 ## Table of contents
 
 - [extended\_image](#extended_image)
+  - [Material migration (next major release)](#material-migration-next-major-release)
   - [Table of contents](#table-of-contents)
   - [Import](#import)
   - [Cache Network](#cache-network)
