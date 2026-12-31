@@ -1,6 +1,6 @@
 ## Unreleased
 
-* **BREAKING** Migrate from `package:flutter/material.dart` to `package:material_ui`. Requires Flutter 3.47+ / Dart 3.13+, so this should ship in the next major release.
+* **BREAKING** Migrate from `package:flutter/material.dart` to `package:material_ui`. Requires Flutter 3.47+ / Dart 3.13+ and a `material_ui` theme for inherited colors. Legacy MaterialApp themes no longer supply default editor, slide and loading colors; migrate the host app or remain on the previous major release. See the README migration guide.
 
 <!-- Copyright 2018 The FlutterCandies author. All rights reserved.
 Use of this source code is governed by an Apache license
